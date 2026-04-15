@@ -60,3 +60,24 @@ def generate_text(model, tokenizer, prompt, max_new_tokens=50):
         tokens.append(next_token)
 
     return tokenizer.decode(tokens)
+
+import jax.nn as jnn
+import jax.random as jr
+
+def generate_story(model, tokenizer, prompt, max_new_tokens=50, temperature=1.0, key=jr.PRNGKey(0)):
+    tokens = tokenizer.encode(prompt)
+
+    for i in range(max_new_tokens):
+        x = jnp.array(tokens)[None, :]
+
+        logits = model(x)
+        logits = logits[0, -1] / temperature
+
+        probs = jnn.softmax(logits)
+
+        key, subkey = jr.split(key)
+        next_token = int(jr.choice(subkey, len(probs), p=probs))
+
+        tokens.append(next_token)
+
+    return tokenizer.decode(tokens)

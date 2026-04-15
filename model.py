@@ -32,7 +32,18 @@ class TransformerBlock(nnx.Module):
     
 class MiniGPT(nnx.Module):
     
-    def __init__(self,maxlen,vocab_size,embed_dim,num_heads,feed_forward_dim,num_transformer_blocks, *, rngs):
+    
+    def __init__(
+            self,
+            maxlen=128,
+            vocab_size=50257,
+            embed_dim=192,
+            num_heads=6,
+            feed_forward_dim=512,
+            num_transformer_blocks=6,
+            *,
+            rngs=nnx.Rngs(0)
+        ):
         self.maxlen=maxlen
         self.embedding=TokenAndPostionEmbedding(maxlen,vocab_size, embed_dim, rngs=rngs)
         self.transformer_blocks=nnx.List([
